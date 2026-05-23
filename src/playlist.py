@@ -43,7 +43,6 @@ JS_GET_PLAYLIST_INFO = r"""
     var listId = m[1];
     var playlistUrl = 'https://music.youtube.com/playlist?list=' + listId;
     var name = null;
-    var onPlaylistPage = url.indexOf('/playlist') !== -1;
 
     /* 1. Playlist-page header selectors */
     name =
@@ -61,11 +60,6 @@ JS_GET_PLAYLIST_INFO = r"""
             var t = el.textContent.trim();
             if (t.length > 1 && t.length < 120) name = t;
         }
-    }
-
-    /* 3. Fallback: document.title — but only on the actual playlist page */
-    if (!name && onPlaylistPage && document.title) {
-        name = document.title.replace(/\s*[-\u2013]\s*YouTube\s+Music\s*$/i, '').trim();
     }
 
     if (!name || /^YouTube\s+Music$/i.test(name)) return null;
