@@ -47,10 +47,12 @@ class TrayManager:
         try:
             recents = load_recent()
             if recents:
+                seen_urls: set[str] = set()
                 for entry in recents[:3]:
                     url = entry.get("url")
-                    if not url:
+                    if not url or url in seen_urls:
                         continue
+                    seen_urls.add(url)
                     items.append(
                         pystray.MenuItem(
                             entry.get("name", "Unknown"),
