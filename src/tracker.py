@@ -29,7 +29,12 @@ class PlaylistTracker:
                     continue
                 result = window.evaluate_js(JS_GET_PLAYLIST_INFO)
                 if result:
-                    info = json.loads(result)
+                    if isinstance(result, str):
+                        info = json.loads(result)
+                    elif isinstance(result, dict):
+                        info = result
+                    else:
+                        continue
                     if info.get("name") and info.get("url"):
                         add_recent(info["name"], info["url"])
             except Exception:

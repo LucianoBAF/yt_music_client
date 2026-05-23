@@ -1,26 +1,61 @@
 import json
 import os
+import sys
 
-DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ytmusic_data")
+
+def _resolve_data_dir() -> str:
+    app_name = "yt_music_client"
+
+    if sys.platform.startswith("win"):
+        base = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
+        return os.path.join(base, "YTMusicClient")
+
+    if sys.platform == "darwin":
+        return os.path.join(
+            os.path.expanduser("~"), "Library", "Application Support", app_name
+        )
+
+    xdg = os.environ.get("XDG_DATA_HOME")
+    if xdg:
+        return os.path.join(xdg, app_name)
+    return os.path.join(os.path.expanduser("~/.local/share"), app_name)
+
+
+DATA_DIR = _resolve_data_dir()
 RECENT_FILE = os.path.join(DATA_DIR, "recent_playlists.json")
 
 # Liked Songs playlist URL (standard YT Music library liked-songs endpoint)
 LIKED_SONGS_URL = "https://music.youtube.com/playlist?list=LM"
 
-JS_GET_PLAYLIST_INFO = """
+JS_GET_PLAYLIST_INFO = r"""
 (function() {
-    var header = document.querySelector(
-        'ytmusic-detail-header-renderer .title, ' +
-        'ytmusic-responsive-header-renderer .title .yt-formatted-string, ' +
-        'ytmusic-immersive-header-renderer .title .yt-formatted-string, ' +
-        '#header .title yt-formatted-string'
-    );
-    var name = header ? header.innerText.trim() : null;
-    var url = window.location.href;
-    if (name && url.includes('playlist')) {
-        return JSON.stringify({name: name, url: url});
+    function textFrom(sel) {
+        var el = document.querySelector(sel);
+        return el && el.textContent ? el.textContent.trim() : null;
     }
-    return null;
+
+    var url = window.location.href;
+    if (!url.includes('/playlist')) {
+        return null;
+    }
+
+    var name =
+        textFrom('ytmusic-detail-header-renderer .title') ||
+        textFrom('ytmusic-responsive-header-renderer .title .yt-formatted-string') ||
+        textFrom('ytmusic-immersive-header-renderer .title .yt-formatted-string') ||
+        textFrom('#header .title yt-formatted-string') ||
+        textFrom('h1.title') ||
+        null;
+
+    if (!name && document.title) {
+        name = document.title.replace(/\s*-\s*YouTube\s+Music\s*$/i, '').trim();
+    }
+
+    if (!name || /^YouTube\s+Music$/i.test(name)) {
+        return null;
+    }
+
+    return JSON.stringify({name: name, url: url});
 })();
 """
 
@@ -31,7 +66,7 @@ def load_recent() -> list[dict]:
         with open(RECENT_FILE, "r", encoding="utf-8") as f:
             data = json.load(f)
             return data if isinstance(data, list) else []
-    except (FileNotFoundError, json.JSONDecodeError):
+    except Exception:
         return []
 
 

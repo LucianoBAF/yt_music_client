@@ -38,18 +38,25 @@ class TrayManager:
 
     def _build_menu_items(self):
         """Build the tray context menu (called on every right-click)."""
-        recents = load_recent()
         items: list[pystray.MenuItem] = []
 
-        if recents:
-            for entry in recents[:3]:
-                items.append(
-                    pystray.MenuItem(
-                        entry.get("name", "Unknown"),
-                        self._make_navigate_callback(entry["url"]),
+        try:
+            recents = load_recent()
+            if recents:
+                for entry in recents[:3]:
+                    url = entry.get("url")
+                    if not url:
+                        continue
+                    items.append(
+                        pystray.MenuItem(
+                            entry.get("name", "Unknown"),
+                            self._make_navigate_callback(url),
+                        )
                     )
-                )
-        else:
+        except Exception:
+            pass
+
+        if not items:
             items.append(
                 pystray.MenuItem(t("tray.no_recent_playlists"), None, enabled=False)
             )
