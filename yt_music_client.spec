@@ -47,5 +47,5 @@ exe = EXE(
     console=False,
     disable_windowed_traceback=False,
     argv_emulation=False,
-    icon='ytmusic_data/icon.ico',
+    icon='assets/icon.ico',
 )
