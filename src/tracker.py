@@ -1,8 +1,11 @@
 import json
+import logging
 import time
 import threading
 
 from src.playlist import JS_GET_PLAYLIST_INFO, add_recent
+
+logger = logging.getLogger(__name__)
 
 
 class PlaylistTracker:
@@ -24,6 +27,8 @@ class PlaylistTracker:
         last_url = None
         while True:
             time.sleep(3)
+            result = None
+            info = None
             try:
                 window = self._get_window()
                 if window is None:
@@ -44,4 +49,7 @@ class PlaylistTracker:
                 else:
                     last_url = None
             except Exception:
-                pass
+                logger.exception(
+                    "Playlist tracker error | result_type=%s result=%s info=%s",
+                    type(result).__name__, result, info,
+                )
