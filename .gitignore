@@ -1,0 +1,35 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environment
+venv/
+.venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Distribution / packaging
+dist/
+build/
+*.egg-info/
+*.spec.bak
+
+# Application data (user-specific, created at runtime)
+ytmusic_data/
+
+# Electron (unused — kept for reference)
+node_modules/
+package-lock.json
+
+# Misc
+*.log
+*.bak

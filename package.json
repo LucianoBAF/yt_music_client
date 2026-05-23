@@ -1,0 +1,22 @@
+{
+  "name": "yt-music-desktop",
+  "version": "1.0.0",
+  "description": "A simple desktop client for YT Music",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win"
+  },
+  "build": {
+    "appId": "com.ytmusic.desktop",
+    "productName": "YT Music Client",
+    "win": {
+      "target": "nsis",
+      "icon": "icon.png"
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  }
+}
