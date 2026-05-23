@@ -1,3 +1,4 @@
+import logging
 import os
 import sys
 import threading
@@ -25,6 +26,8 @@ class App:
         self._tracker: PlaylistTracker | None = None
 
     def run(self):
+        self._setup_logging()
+
         # System tray (runs in its own daemon thread)
         icon_image = Image.open(ICON_PATH)
         self._tray = TrayManager(icon_image, self._get_window)
@@ -56,6 +59,16 @@ class App:
         if self._tray:
             self._tray.stop()
         os._exit(0)
+
+    @staticmethod
+    def _setup_logging():
+        os.makedirs(DATA_DIR, exist_ok=True)
+        log_path = os.path.join(DATA_DIR, "app.log")
+        logging.basicConfig(
+            filename=log_path,
+            level=logging.ERROR,
+            format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+        )
 
     def _get_window(self):
         return self._window

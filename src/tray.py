@@ -1,10 +1,13 @@
 import json
+import logging
 import time
 
 import pystray
 
 from src.i18n import t
 from src.playlist import LIKED_SONGS_URL, load_recent
+
+logger = logging.getLogger(__name__)
 
 JS_NAVIGATE = 'window.location.href = "{url}";'
 
@@ -38,18 +41,28 @@ class TrayManager:
 
     def _build_menu_items(self):
         """Build the tray context menu (called on every right-click)."""
-        recents = load_recent()
         items: list[pystray.MenuItem] = []
+        recents = None
 
-        if recents:
-            for entry in recents[:3]:
-                items.append(
-                    pystray.MenuItem(
-                        entry.get("name", "Unknown"),
-                        self._make_navigate_callback(entry["url"]),
+        try:
+            recents = load_recent()
+            if recents:
+                seen_urls: set[str] = set()
+                for entry in recents[:3]:
+                    url = entry.get("url")
+                    if not url or url in seen_urls:
+                        continue
+                    seen_urls.add(url)
+                    items.append(
+                        pystray.MenuItem(
+                            entry.get("name", "Unknown"),
+                            self._make_navigate_callback(url),
+                        )
                     )
-                )
-        else:
+        except Exception:
+            logger.exception("Error loading recent playlists for tray menu | recents=%s", recents)
+
+        if not items:
             items.append(
                 pystray.MenuItem(t("tray.no_recent_playlists"), None, enabled=False)
             )

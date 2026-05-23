@@ -26,7 +26,7 @@ Created by [LucianoBAF](https://github.com/LucianoBAF)
 
 ## Installation
 
-Simply install YTMusicClient.exe from the releases page.
+Simply download and run YTMusicClient.exe from the releases page.
 
 If you want to build it yourself or run from source, follow these steps:
 

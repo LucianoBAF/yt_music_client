@@ -8,6 +8,10 @@ locales_dir = os.path.join('src', 'locales')
 locale_files = [(os.path.join(locales_dir, f), os.path.join('src', 'locales'))
                 for f in os.listdir(locales_dir) if f.endswith('.json')]
 
+# Include the icon file for runtime access
+icon_file = os.path.join('assets', 'icon.ico')
+locale_files.append((icon_file, 'assets'))
+
 a = Analysis(
     ['yt_music_client.py'],
     pathex=[],
