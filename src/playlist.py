@@ -71,9 +71,28 @@ JS_GET_PLAYLIST_INFO = r"""
         }
     }
 
-    if (!name || /^YouTube\s+Music$/i.test(name)) return null;
+    /* 4. Fallback: document.title on /playlist pages, skip if a song title is showing */
+    if (!name && url.indexOf('/playlist') !== -1 && document.title) {
+        var songInTitle = false;
+        try {
+            var meta = navigator.mediaSession && navigator.mediaSession.metadata;
+            if (meta && meta.title && document.title.indexOf(meta.title) !== -1) {
+                songInTitle = true;
+            }
+        } catch(e) {}
 
-    return JSON.stringify({name: name, url: playlistUrl});
+        if (!songInTitle) {
+            var cleaned = document.title.replace(/\s*[-\u2013]\s*YouTube\s+Music\s*$/i, '').trim();
+            if (cleaned && !/^YouTube\s+Music$/i.test(cleaned)) {
+                name = cleaned;
+            }
+        }
+    }
+
+    /* Always return URL info; name may be null so Python can try oEmbed */
+    if (name && /^YouTube\s+Music$/i.test(name)) name = null;
+
+    return JSON.stringify({name: name, url: playlistUrl, listId: listId});
 })();
 """
 
