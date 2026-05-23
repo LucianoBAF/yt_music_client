@@ -21,8 +21,9 @@ class PlaylistTracker:
         self._thread.start()
 
     def _loop(self):
+        last_url = None
         while True:
-            time.sleep(5)
+            time.sleep(3)
             try:
                 window = self._get_window()
                 if window is None:
@@ -35,7 +36,12 @@ class PlaylistTracker:
                         info = result
                     else:
                         continue
-                    if info.get("name") and info.get("url"):
-                        add_recent(info["name"], info["url"])
+                    url = info.get("url")
+                    name = info.get("name")
+                    if name and url and url != last_url:
+                        add_recent(name, url)
+                        last_url = url
+                else:
+                    last_url = None
             except Exception:
                 pass

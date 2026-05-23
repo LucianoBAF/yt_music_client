@@ -35,11 +35,18 @@ JS_GET_PLAYLIST_INFO = r"""
     }
 
     var url = window.location.href;
-    if (!url.includes('/playlist')) {
-        return null;
-    }
 
-    var name =
+    /* Extract list= parameter from any page (playlist or watch) */
+    var m = url.match(/[?&]list=([^&]+)/);
+    if (!m) return null;
+
+    var listId = m[1];
+    var playlistUrl = 'https://music.youtube.com/playlist?list=' + listId;
+    var name = null;
+    var onPlaylistPage = url.indexOf('/playlist') !== -1;
+
+    /* 1. Playlist-page header selectors */
+    name =
         textFrom('ytmusic-detail-header-renderer .title') ||
         textFrom('ytmusic-responsive-header-renderer .title .yt-formatted-string') ||
         textFrom('ytmusic-immersive-header-renderer .title .yt-formatted-string') ||
@@ -47,15 +54,23 @@ JS_GET_PLAYLIST_INFO = r"""
         textFrom('h1.title') ||
         null;
 
-    if (!name && document.title) {
-        name = document.title.replace(/\s*-\s*YouTube\s+Music\s*$/i, '').trim();
+    /* 2. Watch page: find a link pointing to this playlist */
+    if (!name) {
+        var el = document.querySelector('a[href*="/playlist?list=' + listId + '"]');
+        if (el && el.textContent) {
+            var t = el.textContent.trim();
+            if (t.length > 1 && t.length < 120) name = t;
+        }
     }
 
-    if (!name || /^YouTube\s+Music$/i.test(name)) {
-        return null;
+    /* 3. Fallback: document.title — but only on the actual playlist page */
+    if (!name && onPlaylistPage && document.title) {
+        name = document.title.replace(/\s*[-\u2013]\s*YouTube\s+Music\s*$/i, '').trim();
     }
 
-    return JSON.stringify({name: name, url: url});
+    if (!name || /^YouTube\s+Music$/i.test(name)) return null;
+
+    return JSON.stringify({name: name, url: playlistUrl});
 })();
 """
 
