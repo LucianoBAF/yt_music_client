@@ -53,7 +53,16 @@ JS_GET_PLAYLIST_INFO = r"""
         textFrom('h1.title') ||
         null;
 
-    /* 2. Watch page: find a link pointing to this playlist */
+    /* 2. Watch page: queue/player panel selectors */
+    if (!name) {
+        name =
+            textFrom('ytmusic-player-queue-header .content-info-wrapper .title') ||
+            textFrom('ytmusic-player-queue-header .song-title') ||
+            textFrom('#tab-renderer[page-type="MUSIC_PAGE_TYPE_QUEUE"] .title') ||
+            null;
+    }
+
+    /* 3. Watch page: find a link pointing to this playlist's page */
     if (!name) {
         var el = document.querySelector('a[href*="/playlist?list=' + listId + '"]');
         if (el && el.textContent) {
